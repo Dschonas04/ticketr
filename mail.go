@@ -47,7 +47,7 @@ func (m *Mailer) senden(an, betreff, text string) error {
 		"Subject: " + mime.QEncoding.Encode("utf-8", betreff) + "\r\n" +
 		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
 		"MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" +
-		strings.ReplaceAll(text, "\n", "\r\n") + "\r\n"
+		zeilenEnden(text) + "\r\n"
 	// Von Hand statt smtp.SendMail: das hat keine Zeitgrenze.
 	verbindung, err := net.DialTimeout("tcp", m.server, 15*time.Second)
 	if err != nil {
@@ -97,4 +97,13 @@ func (m *Mailer) adresse() string {
 		return a.Address
 	}
 	return m.absender
+}
+
+// zeilenEnden macht aus jedem Zeilenende CRLF. Einzelne CR fallen weg: SMTP
+// kennt nur CRLF, und ein loses CR (etwa "\r.\r") könnte ein Mailserver
+// anders lesen als der nächste (SMTP-Schmuggel).
+func zeilenEnden(text string) string {
+	text = strings.ReplaceAll(text, "\r\n", "\n")
+	text = strings.ReplaceAll(text, "\r", "")
+	return strings.ReplaceAll(text, "\n", "\r\n")
 }
