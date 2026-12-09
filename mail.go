@@ -34,6 +34,13 @@ func (m *Mailer) senden(an, betreff, text string) error {
 	if strings.ContainsAny(an, "\r\n") || strings.ContainsAny(betreff, "\r\n") {
 		return fmt.Errorf("ungültige Adresse oder Betreff")
 	}
+	// Nur eine einzelne, gültige Adresse; Anzeigenamen und Listen fallen weg.
+	// Den Text schützt der DATA-Schreiber von net/smtp (Punkt am Zeilenanfang wird verdoppelt).
+	ziel, err := netmail.ParseAddress(an)
+	if err != nil {
+		return fmt.Errorf("ungültige Adresse: %w", err)
+	}
+	an = ziel.Address
 	host, _, err := net.SplitHostPort(m.server)
 	if err != nil {
 		return err
