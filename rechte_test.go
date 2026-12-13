@@ -50,9 +50,9 @@ type pruefPerson struct {
 func person(t *testing.T, a *App, name, rolle string) *pruefPerson {
 	t.Helper()
 	k := ssoKonto{Name: name, Hash: ssoPasswortHash("nur-fuer-den-test-" + name)}
-	a.sso.konten = append(a.sso.konten, k)
+	a.sso.TestKontoDazu(k)
 	rec := httptest.NewRecorder()
-	a.sso.lokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
+	a.sso.LokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
 	p := &pruefPerson{a: a, kekse: rec.Result().Cookies()}
 
 	r := httptest.NewRequest("GET", "/", nil)

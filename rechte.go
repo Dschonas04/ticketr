@@ -89,6 +89,6 @@ func (a *App) nacheinander(h http.HandlerFunc) http.HandlerFunc {
 		if !inhaltZuerst(w, r) {
 			return
 		}
-		a.verwaltung.fuehreAus(w, r, h)
+		a.verwaltung.FuehreAus(w, r, h)
 	}
 }
