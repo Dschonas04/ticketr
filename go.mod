@@ -3,7 +3,7 @@ module ticketr
 go 1.27.5
 
 require (
-	github.com/Dschonas04/baukasten v0.3.1
+	github.com/Dschonas04/baukasten v0.4.0
 	github.com/emersion/go-imap v1.2.1
 	github.com/emersion/go-message v0.18.2
 	github.com/jackc/pgx/v5 v5.13.0
