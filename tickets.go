@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/Dschonas04/baukasten/web"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -134,17 +136,14 @@ func (a *App) ich(r *http.Request) (Konto, error) {
 }
 
 func (a *App) konten(ctx context.Context) []Konto {
-	rows, err := a.db.Query(ctx, `SELECT id::text, name, email, rolle FROM konten ORDER BY name`)
+	rows, _ := a.db.Query(ctx, `SELECT id::text, name, email, rolle FROM konten ORDER BY name`)
+	l, err := pgx.CollectRows(rows, func(z pgx.CollectableRow) (k Konto, err error) {
+		err = z.Scan(&k.ID, &k.Name, &k.Email, &k.Rolle)
+		return k, err
+	})
 	if err != nil {
+		log.Printf("Konten: %v", err)
 		return nil
-	}
-	defer rows.Close()
-	var l []Konto
-	for rows.Next() {
-		var k Konto
-		if rows.Scan(&k.ID, &k.Name, &k.Email, &k.Rolle) == nil {
-			l = append(l, k)
-		}
 	}
 	return l
 }
@@ -157,19 +156,16 @@ type Schlange struct {
 }
 
 func (a *App) schlangen(ctx context.Context) []Schlange {
-	rows, err := a.db.Query(ctx, `SELECT w.id::text, w.name, w.reihe, w.stichworte,
+	rows, _ := a.db.Query(ctx, `SELECT w.id::text, w.name, w.reihe, w.stichworte,
 		(SELECT count(*) FROM tickets t WHERE t.warteschlange = w.id AND t.status NOT IN ('geloest','geschlossen'))
 		FROM warteschlangen w ORDER BY w.reihe, w.name`)
+	l, err := pgx.CollectRows(rows, func(z pgx.CollectableRow) (s Schlange, err error) {
+		err = z.Scan(&s.ID, &s.Name, &s.Reihe, &s.Stichworte, &s.Offen)
+		return s, err
+	})
 	if err != nil {
+		log.Printf("Warteschlangen: %v", err)
 		return nil
-	}
-	defer rows.Close()
-	var l []Schlange
-	for rows.Next() {
-		var s Schlange
-		if rows.Scan(&s.ID, &s.Name, &s.Reihe, &s.Stichworte, &s.Offen) == nil {
-			l = append(l, s)
-		}
 	}
 	return l
 }
@@ -304,7 +300,7 @@ func (a *App) neuFormular(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) neuAnlegen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -315,7 +311,7 @@ func (a *App) neuAnlegen(w http.ResponseWriter, r *http.Request) {
 	betreff := strings.TrimSpace(r.FormValue("betreff"))
 	text := strings.TrimSpace(r.FormValue("text"))
 	if betreff == "" {
-		zurueck(w, r, "/neu", "Der Betreff fehlt")
+		web.Zurueck(w, r, "/neu", "Der Betreff fehlt")
 		return
 	}
 	prio := r.FormValue("prioritaet")
@@ -329,7 +325,7 @@ func (a *App) neuAnlegen(w http.ResponseWriter, r *http.Request) {
 	}
 	dateien, err := dateienLesen(r)
 	if err != nil {
-		zurueck(w, r, "/neu", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/neu", "Fehler: "+err.Error())
 		return
 	}
 	tx, err := a.db.Begin(r.Context())
@@ -353,7 +349,7 @@ func (a *App) neuAnlegen(w http.ResponseWriter, r *http.Request) {
 		betreff, prio, schlange, melderName, melderEmail, ich.ID, r.FormValue("zustaendig"),
 		frist(prio, time.Now())).Scan(&id)
 	if err != nil {
-		zurueck(w, r, "/neu", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/neu", "Fehler: "+err.Error())
 		return
 	}
 	if text != "" || len(dateien) > 0 {
@@ -373,7 +369,7 @@ func (a *App) neuAnlegen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.melden("ticket.neu", id, betreff)
-	zurueck(w, r, fmt.Sprintf("/t/%d", id), "Ticket angelegt")
+	web.Zurueck(w, r, fmt.Sprintf("/t/%d", id), "Ticket angelegt")
 }
 
 func (a *App) ticketLaden(ctx context.Context, id string) (Ticket, error) {
@@ -387,20 +383,16 @@ func (a *App) ticketZeigen(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	rows, err := a.db.Query(r.Context(), `SELECT b.id, COALESCE(k.name, NULLIF(b.von_name, ''), 'Unbekannt'), b.art, b.text, b.erstellt
+	rows, _ := a.db.Query(r.Context(), `SELECT b.id, COALESCE(k.name, NULLIF(b.von_name, ''), 'Unbekannt'), b.art, b.text, b.erstellt
 		FROM beitraege b LEFT JOIN konten k ON k.id = b.verfasser WHERE b.ticket = $1 ORDER BY b.erstellt, b.id`, t.ID)
+	verlauf, err := pgx.CollectRows(rows, func(z pgx.CollectableRow) (b Beitrag, err error) {
+		err = z.Scan(&b.ID, &b.Verfasser, &b.Art, &b.Text, &b.Erstellt)
+		return b, err
+	})
 	if err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	var verlauf []Beitrag
-	for rows.Next() {
-		var b Beitrag
-		if rows.Scan(&b.ID, &b.Verfasser, &b.Art, &b.Text, &b.Erstellt) == nil {
-			verlauf = append(verlauf, b)
-		}
-	}
-	rows.Close()
 	dateien, err := a.anhaengeVon(r.Context(), t.ID)
 	if err != nil {
 		http.Error(w, err.Error(), 500)
@@ -422,7 +414,7 @@ func (a *App) ticketZeigen(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) beitragSchreiben(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -439,11 +431,11 @@ func (a *App) beitragSchreiben(w http.ResponseWriter, r *http.Request) {
 	text := strings.TrimSpace(r.FormValue("text"))
 	dateien, err := dateienLesen(r)
 	if err != nil {
-		zurueck(w, r, ziel, "Fehler: "+err.Error())
+		web.Zurueck(w, r, ziel, "Fehler: "+err.Error())
 		return
 	}
 	if text == "" && len(dateien) == 0 {
-		zurueck(w, r, ziel, "Kein Text")
+		web.Zurueck(w, r, ziel, "Kein Text")
 		return
 	}
 	art := "antwort"
@@ -506,11 +498,11 @@ func (a *App) beitragSchreiben(w http.ResponseWriter, r *http.Request) {
 			hinweis = "Gespeichert und an " + t.MelderEmail + " geschickt"
 		}
 	}
-	zurueck(w, r, ziel, hinweis)
+	web.Zurueck(w, r, ziel, hinweis)
 }
 
 func (a *App) eigenschaftenSetzen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -582,7 +574,7 @@ func (a *App) eigenschaftenSetzen(w http.ResponseWriter, r *http.Request) {
 		geloest_am = CASE WHEN $2 IN ('geloest','geschlossen') THEN COALESCE(geloest_am, now()) ELSE NULL END
 		WHERE id=$1`, t.ID, neu.Status, neu.Prioritaet, neu.Betreff, neu.WarteschlangeID, neu.ZustaendigID, faellig)
 	if err != nil {
-		zurueck(w, r, fmt.Sprintf("/t/%d", t.ID), "Fehler: "+err.Error())
+		web.Zurueck(w, r, fmt.Sprintf("/t/%d", t.ID), "Fehler: "+err.Error())
 		return
 	}
 	if len(ereignisse) > 0 {
@@ -592,7 +584,7 @@ func (a *App) eigenschaftenSetzen(w http.ResponseWriter, r *http.Request) {
 	if neu.Status != t.Status {
 		a.melden("ticket.status", t.ID, neu.Betreff)
 	}
-	zurueck(w, r, fmt.Sprintf("/t/%d", t.ID), "Gespeichert")
+	web.Zurueck(w, r, fmt.Sprintf("/t/%d", t.ID), "Gespeichert")
 }
 
 func datumFeld(t *time.Time) string {
@@ -612,12 +604,12 @@ func (a *App) warteschlangen(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) warteschlangeSpeichern(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	name := strings.TrimSpace(r.FormValue("name"))
 	if name == "" {
-		zurueck(w, r, "/warteschlangen", "Name fehlt")
+		web.Zurueck(w, r, "/warteschlangen", "Name fehlt")
 		return
 	}
 	reihe, _ := strconv.Atoi(r.FormValue("reihe"))
@@ -628,21 +620,21 @@ func (a *App) warteschlangeSpeichern(w http.ResponseWriter, r *http.Request) {
 		_, err = a.db.Exec(r.Context(), `INSERT INTO warteschlangen (name, reihe, stichworte) VALUES ($1, $2, $3)`, name, reihe, einzeilig(r.FormValue("stichworte"), 500))
 	}
 	if err != nil {
-		zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
 		return
 	}
-	zurueck(w, r, "/warteschlangen", "Gespeichert")
+	web.Zurueck(w, r, "/warteschlangen", "Gespeichert")
 }
 
 func (a *App) warteschlangeLoeschen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	if _, err := a.db.Exec(r.Context(), `DELETE FROM warteschlangen WHERE id::text=$1`, r.PathValue("id")); err != nil {
-		zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
 		return
 	}
-	zurueck(w, r, "/warteschlangen", "Gelöscht, die Tickets darin haben jetzt keine Warteschlange")
+	web.Zurueck(w, r, "/warteschlangen", "Gelöscht, die Tickets darin haben jetzt keine Warteschlange")
 }
 
 // apiListe: offene Tickets als JSON, etwa für n8n oder Boardr.
@@ -652,7 +644,7 @@ func (a *App) apiListe(w http.ResponseWriter, r *http.Request) {
 	l, err := a.suchen(r.Context(), Filter{Status: q.Get("status"), Warteschlange: q.Get("warteschlange"),
 		Zustaendig: q.Get("zustaendig"), Suche: q.Get("q"), Prioritaet: q.Get("prioritaet")}, ich.ID)
 	if err != nil {
-		alsJSON(w, 500, map[string]string{"fehler": err.Error()})
+		web.AlsJSON(w, 500, map[string]string{"fehler": err.Error()})
 		return
 	}
 	type aus struct {
@@ -667,5 +659,5 @@ func (a *App) apiListe(w http.ResponseWriter, r *http.Request) {
 	for _, t := range l {
 		raus = append(raus, aus{t.ID, t.Betreff, t.Status, t.Prioritaet, t.Zustaendig, t.Faellig})
 	}
-	alsJSON(w, 200, raus)
+	web.AlsJSON(w, 200, raus)
 }

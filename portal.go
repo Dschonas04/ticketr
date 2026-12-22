@@ -11,6 +11,9 @@ import (
 	netmail "net/mail"
 	"sync"
 	"time"
+
+	"github.com/Dschonas04/baukasten/sso"
+	"github.com/Dschonas04/baukasten/web"
 )
 
 // Kundenportal: Anfragen stellen und den Stand sehen, ohne Konto. Es gibt es
@@ -50,12 +53,12 @@ func (a *App) portalDaten(titel string, d any) Daten {
 
 // portalFormular bremst und begrenzt, bevor irgendetwas gelesen wird.
 func (a *App) portalFormular(w http.ResponseWriter, r *http.Request, art string, hoechstens int) bool {
-	if !a.bremse.darf(art+ssoAdresse(r), hoechstens) {
+	if !a.bremse.darf(art+sso.Adresse(r), hoechstens) {
 		http.Error(w, "Zu viele Nachrichten. Bitte später noch einmal.", http.StatusTooManyRequests)
 		return false
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, portalMax)
-	return pruefeFormular(w, r)
+	return web.PruefeFormular(w, r)
 }
 
 func (a *App) portalStart(w http.ResponseWriter, r *http.Request) {
@@ -69,12 +72,12 @@ func (a *App) portalAnlegen(w http.ResponseWriter, r *http.Request) {
 	e := eingang{betreff: einzeilig(r.FormValue("betreff"), 200), text: sauber(r.FormValue("text"), 20000),
 		name: einzeilig(r.FormValue("name"), 120), email: einzeilig(r.FormValue("email"), 254)}
 	if e.betreff == "" || e.text == "" || e.name == "" {
-		zurueck(w, r, "/hilfe", "Name, Betreff und Beschreibung gehören dazu")
+		web.Zurueck(w, r, "/hilfe", "Name, Betreff und Beschreibung gehören dazu")
 		return
 	}
 	if e.email != "" {
 		if m, err := netmail.ParseAddress(e.email); err != nil || m.Address != e.email {
-			zurueck(w, r, "/hilfe", "Die E-Mail-Adresse stimmt nicht")
+			web.Zurueck(w, r, "/hilfe", "Die E-Mail-Adresse stimmt nicht")
 			return
 		}
 	}
@@ -102,7 +105,7 @@ func (a *App) portalAnlegen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.melden("ticket.neu", id, e.betreff)
-	zurueck(w, r, "/hilfe/t/"+schluessel, "Angekommen. Diese Adresse bitte aufheben, nur über sie ist die Anfrage zu sehen.")
+	web.Zurueck(w, r, "/hilfe/t/"+schluessel, "Angekommen. Diese Adresse bitte aufheben, nur über sie ist die Anfrage zu sehen.")
 }
 
 func (a *App) portalTicket(w http.ResponseWriter, r *http.Request) {
@@ -155,7 +158,7 @@ func (a *App) portalAntwort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if e.text == "" {
-		zurueck(w, r, "/hilfe/t/"+schluessel, "Kein Text")
+		web.Zurueck(w, r, "/hilfe/t/"+schluessel, "Kein Text")
 		return
 	}
 	tx, err := a.db.Begin(r.Context())
@@ -173,7 +176,7 @@ func (a *App) portalAntwort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.melden("ticket.antwort", id, betreff)
-	zurueck(w, r, "/hilfe/t/"+schluessel, "Nachricht angekommen")
+	web.Zurueck(w, r, "/hilfe/t/"+schluessel, "Nachricht angekommen")
 }
 
 // portalFehler verrät Fremden nichts über die Datenbank.

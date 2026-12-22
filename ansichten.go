@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+
+	"github.com/Dschonas04/baukasten/web"
 )
 
 // Ansicht ist ein gespeicherter Filter einer Person.
@@ -29,7 +31,7 @@ func (a *App) ansichten(ctx context.Context, konto string) ([]Ansicht, error) {
 }
 
 func (a *App) ansichtSpeichern(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -46,7 +48,7 @@ func (a *App) ansichtSpeichern(w http.ResponseWriter, r *http.Request) {
 	}
 	name := einzeilig(r.PostFormValue("name"), 60)
 	if name == "" {
-		zurueck(w, r, "/?"+q.Encode(), "Die Ansicht braucht einen Namen")
+		web.Zurueck(w, r, "/?"+q.Encode(), "Die Ansicht braucht einen Namen")
 		return
 	}
 	if _, err := a.db.Exec(r.Context(), `INSERT INTO ansichten (konto, name, abfrage) VALUES ($1::uuid, $2, $3)
@@ -54,11 +56,11 @@ func (a *App) ansichtSpeichern(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	zurueck(w, r, "/?"+q.Encode(), "Ansicht gespeichert")
+	web.Zurueck(w, r, "/?"+q.Encode(), "Ansicht gespeichert")
 }
 
 func (a *App) ansichtLoeschen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -70,5 +72,5 @@ func (a *App) ansichtLoeschen(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	zurueck(w, r, "/", "Ansicht gelöscht")
+	web.Zurueck(w, r, "/", "Ansicht gelöscht")
 }

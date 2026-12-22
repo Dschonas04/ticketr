@@ -15,18 +15,20 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Dschonas04/baukasten/sso"
+	"github.com/Dschonas04/baukasten/web"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type App struct {
 	// verwaltung: Änderungen an Konten, Rollen und Anmeldung laufen nacheinander.
-	verwaltung Sperre
+	verwaltung sso.Sperre
 	portal     bool // Anfragen ohne Konto unter /hilfe
 	bremse     bremse
 	webhook    *Webhook
 	admins     []string // Vorgabe des Betreibers
 	db         *pgxpool.Pool
-	sso        *SSO
+	sso        *sso.SSO
 	v          Vorlagen
 	mail       *Mailer
 }
@@ -36,25 +38,25 @@ func main() {
 	defer stop()
 
 	a := &App{
-		db:   datenbank(ctx, umgebung("TICKETR_DB", "postgres://ticketr:ticketr@localhost:5432/ticketr?sslmode=disable")),
-		sso:  NeuesSSO("Ticketr", umgebung("TICKETR_SSO_DATEI", "./einstellungen/sso.json"), "TICKETR_SSO_AUS"),
+		db:   datenbank(ctx, web.Umgebung("TICKETR_DB", "postgres://ticketr:ticketr@localhost:5432/ticketr?sslmode=disable")),
+		sso:  sso.NeuesSSO("Ticketr", web.Umgebung("TICKETR_SSO_DATEI", "./einstellungen/sso.json"), "TICKETR_SSO_AUS"),
 		v:    ladeVorlagen(),
 		mail: neuerMailer(),
 	}
-	a.admins = adminListe(umgebung("TICKETR_ADMIN", ""))
+	a.admins = adminListe(web.Umgebung("TICKETR_ADMIN", ""))
 	a.sso.ErstesKonto = a.ersterAdmin
 	a.sso.KontoWeg = a.adminEntziehen
 	a.sso.Frei = []string{"/statisch/", "/healthz"}
-	if a.portal = umgebung("TICKETR_PORTAL", "") == "1"; a.portal {
+	if a.portal = web.Umgebung("TICKETR_PORTAL", "") == "1"; a.portal {
 		a.sso.Frei = append(a.sso.Frei, "/hilfe")
 	}
-	a.webhook = neuerWebhook(umgebung("TICKETR_WEBHOOK", ""), umgebung("TICKETR_WEBHOOK_GEHEIMNIS", ""))
+	a.webhook = neuerWebhook(web.Umgebung("TICKETR_WEBHOOK", ""), web.Umgebung("TICKETR_WEBHOOK_GEHEIMNIS", ""))
 	go regelmaessig(ctx, "fristen", a.fristenPruefen)
 	if p := neuerPosteingang(); p != nil {
 		go regelmaessig(ctx, "post", func(c context.Context) error { return a.postHolen(c, p) })
 	}
 
-	adresse := ":" + umgebung("TICKETR_PORT", "8350")
+	adresse := ":" + web.Umgebung("TICKETR_PORT", "8350")
 	srv := &http.Server{Addr: adresse, Handler: a.wege(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		log.Printf("Ticketr %s lauscht auf %s", version, adresse)
@@ -70,10 +72,10 @@ func main() {
 
 func (a *App) wege() http.Handler {
 	m := http.NewServeMux()
-	m.HandleFunc("GET /healthz", gesund)
-	m.HandleFunc("GET /favicon.svg", logo)
-	m.HandleFunc("GET /favicon.ico", logo)
-	m.Handle("GET /statisch/", statisch())
+	m.HandleFunc("GET /healthz", web.Gesund)
+	m.HandleFunc("GET /favicon.svg", web.Logo(webDateien))
+	m.HandleFunc("GET /favicon.ico", web.Logo(webDateien))
+	m.Handle("GET /statisch/", web.Statisch(webDateien))
 	a.sso.Wege(m, a.angemeldet)
 
 	m.HandleFunc("GET /{$}", a.liste)
@@ -100,7 +102,7 @@ func (a *App) wege() http.Handler {
 		m.HandleFunc("GET /hilfe/t/{schluessel}", a.portalTicket)
 		m.HandleFunc("POST /hilfe/t/{schluessel}", a.portalAntwort)
 	}
-	return sicherheitskopf(nurAngemeldet(a.sso, m))
+	return web.Sicherheitskopf(web.NurAngemeldet(a.sso, m))
 }
 
 func (a *App) angemeldet(h http.HandlerFunc) http.HandlerFunc {
@@ -121,7 +123,7 @@ func (a *App) angemeldet(h http.HandlerFunc) http.HandlerFunc {
 		return true
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !inhaltZuerst(w, r) {
+		if !web.InhaltZuerst(w, r) {
 			return
 		}
 		// Lesen und Testen ändern nichts und brauchen keine Sperre.

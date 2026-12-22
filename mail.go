@@ -9,6 +9,8 @@ import (
 	"net/smtp"
 	"strings"
 	"time"
+
+	"github.com/Dschonas04/baukasten/web"
 )
 
 // Mailer schickt Antworten an die meldende Person. Ohne TICKETR_SMTP gibt es
@@ -18,12 +20,12 @@ type Mailer struct {
 }
 
 func neuerMailer() *Mailer {
-	s := umgebung("TICKETR_SMTP", "")
+	s := web.Umgebung("TICKETR_SMTP", "")
 	if s == "" {
 		return nil
 	}
-	m := &Mailer{server: s, nutzer: umgebung("TICKETR_SMTP_NUTZER", ""),
-		kennwort: umgebung("TICKETR_SMTP_KENNWORT", ""), absender: umgebung("TICKETR_ABSENDER", "")}
+	m := &Mailer{server: s, nutzer: web.Umgebung("TICKETR_SMTP_NUTZER", ""),
+		kennwort: web.Umgebung("TICKETR_SMTP_KENNWORT", ""), absender: web.Umgebung("TICKETR_ABSENDER", "")}
 	if m.absender == "" {
 		m.absender = m.nutzer
 	}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"strings"
+
+	"github.com/Dschonas04/baukasten/web"
 )
 
 // adminListe liest die Vorgabe des Betreibers: Kennungen mit Komma getrennt,
@@ -46,7 +48,7 @@ func (a *App) istAdmin(r *http.Request) bool {
 // rolleSetzen: POST /konten/{id}/rolle. Sich selbst stuft niemand herab, so
 // bleibt immer jemand für die Verwaltung übrig.
 func (a *App) rolleSetzen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	ich, err := a.ich(r)
@@ -56,23 +58,23 @@ func (a *App) rolleSetzen(w http.ResponseWriter, r *http.Request) {
 	}
 	id, rolle := r.PathValue("id"), r.FormValue("rolle")
 	if rolle != "admin" && rolle != "agent" {
-		zurueck(w, r, "/warteschlangen", "Diese Rolle gibt es nicht")
+		web.Zurueck(w, r, "/warteschlangen", "Diese Rolle gibt es nicht")
 		return
 	}
 	if id == ich.ID {
-		zurueck(w, r, "/warteschlangen", "Die eigene Rolle ändert jemand anderes")
+		web.Zurueck(w, r, "/warteschlangen", "Die eigene Rolle ändert jemand anderes")
 		return
 	}
 	e, err := a.db.Exec(r.Context(), `UPDATE konten SET rolle=$2 WHERE id::text=$1`, id, rolle)
 	if err != nil {
-		zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/warteschlangen", "Fehler: "+err.Error())
 		return
 	}
 	if e.RowsAffected() == 0 {
 		http.NotFound(w, r)
 		return
 	}
-	zurueck(w, r, "/warteschlangen", "Rolle gespeichert")
+	web.Zurueck(w, r, "/warteschlangen", "Rolle gespeichert")
 }
 
 // adminEntziehen läuft vor dem Löschen eines Kontos und vor dem Anlegen eines
@@ -86,7 +88,7 @@ func (a *App) adminEntziehen(ctx context.Context, kennung string) error {
 // Prüfung danach sieht also den aktuellen Stand.
 func (a *App) nacheinander(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !inhaltZuerst(w, r) {
+		if !web.InhaltZuerst(w, r) {
 			return
 		}
 		a.verwaltung.FuehreAus(w, r, h)

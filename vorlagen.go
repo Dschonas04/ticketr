@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"strings"
+
+	"github.com/Dschonas04/baukasten/web"
 )
 
 // Baustein ist eine Vorlage für Antworten.
@@ -36,12 +38,12 @@ func (a *App) vorlagenSeite(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) vorlageSpeichern(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	name, text := strings.TrimSpace(r.FormValue("name")), strings.TrimSpace(r.FormValue("text"))
 	if name == "" || text == "" {
-		zurueck(w, r, "/vorlagen", "Name und Text gehören dazu")
+		web.Zurueck(w, r, "/vorlagen", "Name und Text gehören dazu")
 		return
 	}
 	var err error
@@ -51,19 +53,19 @@ func (a *App) vorlageSpeichern(w http.ResponseWriter, r *http.Request) {
 		_, err = a.db.Exec(r.Context(), `INSERT INTO vorlagen (name, text) VALUES ($1, $2)`, name, text)
 	}
 	if err != nil {
-		zurueck(w, r, "/vorlagen", "Nicht gespeichert, gibt es den Namen schon?")
+		web.Zurueck(w, r, "/vorlagen", "Nicht gespeichert, gibt es den Namen schon?")
 		return
 	}
-	zurueck(w, r, "/vorlagen", "Vorlage gespeichert")
+	web.Zurueck(w, r, "/vorlagen", "Vorlage gespeichert")
 }
 
 func (a *App) vorlageLoeschen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	if _, err := a.db.Exec(r.Context(), `DELETE FROM vorlagen WHERE id::text=$1`, r.PathValue("id")); err != nil {
-		zurueck(w, r, "/vorlagen", "Fehler: "+err.Error())
+		web.Zurueck(w, r, "/vorlagen", "Fehler: "+err.Error())
 		return
 	}
-	zurueck(w, r, "/vorlagen", "Vorlage gelöscht")
+	web.Zurueck(w, r, "/vorlagen", "Vorlage gelöscht")
 }

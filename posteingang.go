@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Dschonas04/baukasten/web"
 	"github.com/emersion/go-imap"
 	"github.com/emersion/go-imap/client"
 	"github.com/emersion/go-message"
@@ -40,12 +41,12 @@ type Posteingang struct {
 }
 
 func neuerPosteingang() *Posteingang {
-	s := umgebung("TICKETR_IMAP", "")
+	s := web.Umgebung("TICKETR_IMAP", "")
 	if s == "" {
 		return nil
 	}
-	return &Posteingang{server: s, nutzer: umgebung("TICKETR_IMAP_NUTZER", ""),
-		kennwort: umgebung("TICKETR_IMAP_KENNWORT", ""), ordner: umgebung("TICKETR_IMAP_ORDNER", "INBOX")}
+	return &Posteingang{server: s, nutzer: web.Umgebung("TICKETR_IMAP_NUTZER", ""),
+		kennwort: web.Umgebung("TICKETR_IMAP_KENNWORT", ""), ordner: web.Umgebung("TICKETR_IMAP_ORDNER", "INBOX")}
 }
 
 func (a *App) postHolen(ctx context.Context, p *Posteingang) error {

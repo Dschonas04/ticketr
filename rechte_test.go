@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Dschonas04/baukasten/sso"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -38,7 +39,7 @@ func pruefApp(t *testing.T) *App {
 		t.Fatal(err)
 	}
 	return &App{db: db, v: ladeVorlagen(),
-		sso: NeuesSSO("Ticketr", filepath.Join(t.TempDir(), "sso.json"), "TICKETR_TEST_SSO_AUS")}
+		sso: sso.NeuesSSO("Ticketr", filepath.Join(t.TempDir(), "sso.json"), "TICKETR_TEST_SSO_AUS")}
 }
 
 type pruefPerson struct {
@@ -49,7 +50,7 @@ type pruefPerson struct {
 
 func person(t *testing.T, a *App, name, rolle string) *pruefPerson {
 	t.Helper()
-	k := ssoKonto{Name: name, Hash: ssoPasswortHash("nur-fuer-den-test-" + name)}
+	k := sso.Konto{Name: name, Hash: sso.PasswortHash("nur-fuer-den-test-" + name)}
 	a.sso.TestKontoDazu(k)
 	rec := httptest.NewRecorder()
 	a.sso.LokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
