@@ -10,7 +10,7 @@
 {{if $d.Ansichten}}<div class="ansichten">{{$token := .Token}}{{range $d.Ansichten}}
   <form method="post" action="/ansichten/{{.ID}}/loeschen">
     <input type="hidden" name="token" value="{{$token}}">
-    <a class="pille" href="{{.Adresse}}">{{.Name}}</a><button class="weg-knopf" title="Ansicht löschen" aria-label="Ansicht {{.Name}} löschen">×</button>
+    <a class="pille" href="{{.Adresse}}">{{.Name}}</a><button class="weg-knopf" title="Ansicht löschen" aria-label="Ansicht {{.Name}} löschen">{{symbol "x"}}</button>
   </form>{{end}}
 </div>{{end}}
 <form class="filter" method="get" action="/">

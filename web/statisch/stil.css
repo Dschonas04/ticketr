@@ -13,6 +13,7 @@
 .portal-antwort { margin-top: 16px; }
 .ansichten { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .ansichten form { display: inline-flex; gap: 2px; }
-.ansichten .weg-knopf { min-height: 24px; padding: 0 7px; border: 0; background: none; color: var(--muted); }
+.ansichten .weg-knopf { min-height: 24px; padding: 0 5px; border: 0; background: none; color: var(--muted); }
+.ansichten .weg-knopf .symbol { width: 14px; height: 14px; }
 details.speichern { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
 details.speichern form { display: flex; gap: 8px; max-width: 420px; margin-top: 8px; }
