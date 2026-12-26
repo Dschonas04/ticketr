@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.2.0
+
+- Oberfläche neu geordnet nach dem Designsystem im Baukasten 0.14.0, hell, dunkel und am Telefon.
+- Status, Priorität und Frist sind normaler Text, ein kleines Quadrat davor zeigt den Zustand. „Offen“ trägt kein Zeichen mehr, „Wartet“ ein gelbes.
+- Ticket: Antwort, Eigenschaften und Angaben stehen in eigenen Karten.
+- Verwaltung mit Reitern, Warteschlangen mit einer Spalte je Feld, Antwortvorlagen zum Aufklappen.
+- Berichte: Zeitraum als Reiter, Zahlen rechtsbündig.
+- Am Telefon passt die Ticketliste ohne Wischen auf den Schirm.
+
 ## 0.1.0
 
 - Aussehen wie Nexora: warmes Hellgrau, helle Seitenleiste, runde Ecken. Schwarz bleibt der Akzent, die Linien-Symbole bleiben. Grauweiß, Reinweiß und Dunkel sind wieder wählbar.

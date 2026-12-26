@@ -1,26 +1,30 @@
 {{define "inhalt"}}
-<h1>Neues Ticket</h1>
-<form method="post" action="/neu" class="karte schmal" enctype="multipart/form-data">
+<div class="leiste"><h1>Neues Ticket</h1></div>
+<form method="post" action="/neu" class="karte formular" enctype="multipart/form-data">
   <input type="hidden" name="token" value="{{.Token}}">
   <label for="betreff">Betreff</label>
   <input type="text" id="betreff" name="betreff" required autofocus>
   <label for="text">Beschreibung</label>
-  <textarea id="text" name="text" rows="8"></textarea>
+  <textarea id="text" name="text" rows="7"></textarea>
+  <label for="dateien">Anhänge</label>
+  <input type="file" id="dateien" name="dateien" multiple data-max="10485760">
+  <p class="feld-hilfe">Bis zu 5 Dateien, je höchstens 10 MB.</p>
+  <h2>Zuordnung</h2>
   <div class="feld-reihe">
     <div><label for="warteschlange">Warteschlange</label>
       <select id="warteschlange" name="warteschlange"><option value="auto">automatisch</option>{{range .D.Schlangen}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
     <div><label for="prioritaet">Priorität</label>
       <select id="prioritaet" name="prioritaet">{{range .D.Prioritaeten}}<option value="{{.Wert}}"{{if eq .Wert "normal"}} selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-    <div><label for="zustaendig">Zuständig</label>
-      <select id="zustaendig" name="zustaendig"><option value="">niemand</option>{{range .D.Konten}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
   </div>
+  <label for="zustaendig">Zuständig</label>
+  <select id="zustaendig" name="zustaendig"><option value="">niemand</option>{{range .D.Konten}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+  <h2>Gemeldet von</h2>
   <div class="feld-reihe">
-    <div><label for="melder_name">Gemeldet von (leer: ich)</label><input type="text" id="melder_name" name="melder_name" placeholder="{{.D.Ich.Name}}"></div>
-    <div><label for="melder_email">E-Mail der meldenden Person</label><input type="email" id="melder_email" name="melder_email" placeholder="{{.D.Ich.Email}}"></div>
+    <div><label for="melder_name">Name</label><input type="text" id="melder_name" name="melder_name" placeholder="{{.D.Ich.Name}}"></div>
+    <div><label for="melder_email">E-Mail</label><input type="email" id="melder_email" name="melder_email" placeholder="{{.D.Ich.Email}}"></div>
   </div>
-  <label for="dateien">Anhänge (bis 5 Dateien, je 10 MB)</label>
-  <input type="file" id="dateien" name="dateien" multiple data-max="10485760">
-  <div class="leiste" style="margin-top:16px"><button class="primaer">Anlegen</button><a class="knopf" href="/">Abbrechen</a></div>
+  <p class="feld-hilfe">Leer lassen, wenn du selbst meldest.</p>
+  <div class="fuss"><button class="primaer">Anlegen</button><a class="knopf leise" href="/">Abbrechen</a></div>
 </form>
 {{end}}
 {{define "skripte"}}<script src="/statisch/ticket.js" defer></script>{{end}}

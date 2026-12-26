@@ -16,55 +16,67 @@
       <div class="beitrag{{if eq .Art "notiz"}} intern{{end}}">
         <div class="meta"><strong>{{.Verfasser}}</strong> · {{datum .Erstellt}}{{if eq .Art "notiz"}} · interne Notiz{{end}}</div>
         <div>{{mehrzeilig .Text}}</div>
-        {{if .Anhaenge}}<div class="dateiliste">{{range .Anhaenge}}<a class="pille" href="/t/{{$t.ID}}/anhang/{{.ID}}">{{.Name}} · {{.GroesseText}}</a>{{end}}</div>{{end}}
+        {{if .Anhaenge}}<div class="dateiliste">{{range .Anhaenge}}<a href="/t/{{$t.ID}}/anhang/{{.ID}}">{{.Name}} · {{.GroesseText}}</a>{{end}}</div>{{end}}
       </div>
       {{end}}
-      {{else}}<div class="muted">Noch keine Beiträge.</div>{{end}}
+      {{else}}<div class="leer"><strong>Noch keine Beiträge</strong>Die erste Antwort schreibst du unten.</div>{{end}}
     </div>
-    <form method="post" action="/t/{{$t.ID}}/beitrag" class="karte" style="margin-top:16px" enctype="multipart/form-data">
+    <form method="post" action="/t/{{$t.ID}}/beitrag" class="karte" enctype="multipart/form-data">
+      <h2>Antworten</h2>
       <input type="hidden" name="token" value="{{.Token}}">
       {{if $d.Vorlagen}}<label for="vorlage">Vorlage</label>
       <select id="vorlage" data-vorlagen><option value="">Vorlage einfügen</option>{{range $d.Vorlagen}}<option data-text="{{.Text}}">{{.Name}}</option>{{end}}</select>{{end}}
       <label for="text">Antwort oder Notiz</label>
       <textarea id="text" name="text" rows="6"></textarea>
-      <label for="dateien">Anhänge (bis 5 Dateien, je 10 MB)</label>
-      <input type="file" id="dateien" name="dateien" multiple data-max="10485760">
-      <div class="leiste antwort-fuss">
-        <label style="margin:0"><input type="checkbox" name="intern" value="ja"> Interne Notiz</label>
-        {{if and $d.Mail $t.MelderEmail}}<label style="margin:0"><input type="checkbox" name="mail" value="ja" checked> an {{$t.MelderEmail}} schicken</label>{{end}}
-        <select name="status" style="width:auto" aria-label="Status danach">
-          <option value="">Status lassen</option>
-          {{range $d.Stati}}<option value="{{.Wert}}">danach: {{.Name}}</option>{{end}}
-        </select>
-        <button class="primaer">Speichern</button>
+      <div class="feld-reihe">
+        <div><label for="dateien">Anhänge</label>
+          <input type="file" id="dateien" name="dateien" multiple data-max="10485760">
+          <p class="feld-hilfe">Bis zu 5 Dateien, je höchstens 10 MB.</p></div>
+        <div><label for="danach">Status danach</label>
+          <select id="danach" name="status"><option value="">unverändert</option>{{range $d.Stati}}<option value="{{.Wert}}">{{.Name}}</option>{{end}}</select></div>
+      </div>
+      <div class="fuss">
+        <div class="wahlzeile">
+          <label><input type="checkbox" name="intern" value="ja"> Interne Notiz</label>
+          {{if and $d.Mail $t.MelderEmail}}<label><input type="checkbox" name="mail" value="ja" checked> An {{$t.MelderEmail}} schicken</label>{{end}}
+        </div>
+        <button class="primaer rechts">Speichern</button>
       </div>
     </form>
   </div>
-  <form method="post" action="/t/{{$t.ID}}/eigenschaften" class="karte" style="align-self:start">
+  <div class="seitenspalte">
+  <form method="post" action="/t/{{$t.ID}}/eigenschaften" class="karte">
+    <h2>Eigenschaften</h2>
     <input type="hidden" name="token" value="{{.Token}}">
     <label for="betreff">Betreff</label><input type="text" id="betreff" name="betreff" value="{{$t.Betreff}}">
-    <label for="status">Status</label>
-    <select id="status" name="status">{{range $d.Stati}}<option value="{{.Wert}}"{{if eq .Wert $t.Status}} selected{{end}}>{{.Name}}</option>{{end}}</select>
-    <label for="prioritaet">Priorität</label>
-    <select id="prioritaet" name="prioritaet">{{range $d.Prioritaeten}}<option value="{{.Wert}}"{{if eq .Wert $t.Prioritaet}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    <div class="feld-reihe eng">
+      <div><label for="status">Status</label>
+        <select id="status" name="status">{{range $d.Stati}}<option value="{{.Wert}}"{{if eq .Wert $t.Status}} selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+      <div><label for="prioritaet">Priorität</label>
+        <select id="prioritaet" name="prioritaet">{{range $d.Prioritaeten}}<option value="{{.Wert}}"{{if eq .Wert $t.Prioritaet}} selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+    </div>
     <label for="warteschlange">Warteschlange</label>
     <select id="warteschlange" name="warteschlange"><option value="">keine</option>{{range $d.Schlangen}}<option value="{{.ID}}"{{if eq .ID $t.WarteschlangeID}} selected{{end}}>{{.Name}}</option>{{end}}</select>
     <label for="zustaendig">Zuständig</label>
     <select id="zustaendig" name="zustaendig"><option value="">niemand</option>{{range $d.Konten}}<option value="{{.ID}}"{{if eq .ID $t.ZustaendigID}} selected{{end}}>{{.Name}}</option>{{end}}</select>
     <label for="faellig">Fällig</label>
     <input type="datetime-local" id="faellig" name="faellig" value="{{feld $t.Faellig}}">
-    <div class="leiste" style="margin-top:14px">
-      <button class="primaer">Speichern</button>
-      {{if ne $t.ZustaendigID $d.Ich.ID}}<button name="uebernehmen" value="ja">Übernehmen</button>{{end}}
+    <div class="fuss">
+      <button>Speichern</button>
+      {{if ne $t.ZustaendigID $d.Ich.ID}}<button name="uebernehmen" value="ja" class="leise">Übernehmen</button>{{end}}
     </div>
-    <dl class="eigenschaften" style="margin-top:14px">
+  </form>
+  <div class="karte">
+    <h2>Angaben</h2>
+    <dl class="eigenschaften">
       <dt>Gemeldet</dt><dd>{{if $t.MelderName}}{{$t.MelderName}}{{end}}{{if $t.MelderEmail}}<div class="muted klein">{{$t.MelderEmail}}</div>{{end}}</dd>
       <dt>Erstellt</dt><dd>{{datum $t.Erstellt}}</dd>
       {{if not $t.ErsteAntwort}}<dt>Antwort bis</dt><dd>{{if $t.AntwortUeberfaellig}}<span class="pille schlecht">{{datum $t.AntwortBis}}</span>{{else}}{{datum $t.AntwortBis}}{{end}}</dd>{{end}}
       <dt>Erste Antwort</dt><dd>{{if $t.ErsteAntwort}}{{datum $t.ErsteAntwort}}{{else}}<span class="muted">noch keine</span>{{end}}</dd>
       <dt>Geändert</dt><dd>{{datum $t.Geaendert}}</dd>
     </dl>
-  </form>
+  </div>
+  </div>
 </div>
 {{end}}
 {{define "skripte"}}<script src="/statisch/ticket.js" defer></script>{{end}}

@@ -7,10 +7,10 @@
   <a class="zahl{{if eq $d.F.Zustaendig "ich"}} aktiv{{end}}" href="/?zustaendig=ich"><strong>{{$d.Zahlen.Mir}}</strong><span>bei mir</span></a>
   <a class="zahl{{if $d.Zahlen.Ueber}} schlecht{{end}}{{if eq $d.F.Status "ueberfaellig"}} aktiv{{end}}" href="/?status=ueberfaellig"><strong>{{$d.Zahlen.Ueber}}</strong><span>überfällig</span></a>
 </div>
-{{if $d.Ansichten}}<div class="ansichten">{{$token := .Token}}{{range $d.Ansichten}}
+{{if $d.Ansichten}}<div class="ansichten"><span class="muted">Ansichten</span>{{$token := .Token}}{{range $d.Ansichten}}
   <form method="post" action="/ansichten/{{.ID}}/loeschen">
     <input type="hidden" name="token" value="{{$token}}">
-    <a class="pille" href="{{.Adresse}}">{{.Name}}</a><button class="weg-knopf" title="Ansicht löschen" aria-label="Ansicht {{.Name}} löschen">{{symbol "x"}}</button>
+    <a href="{{.Adresse}}">{{.Name}}</a><button class="symbolknopf" title="Ansicht löschen" aria-label="Ansicht {{.Name}} löschen">{{symbol "x"}}</button>
   </form>{{end}}
 </div>{{end}}
 <form class="filter" method="get" action="/">
@@ -48,18 +48,18 @@
 </form></details>
 {{if $d.Tickets}}
 <table>
-  <tr><th>#</th><th>Betreff</th><th>Status</th><th>Priorität</th><th class="weg">Warteschlange</th><th class="weg">Zuständig</th><th class="weg">Fällig</th></tr>
+  <tr><th class="zahl-spalte weg">Nr.</th><th>Betreff</th><th>Status</th><th>Priorität</th><th class="weg">Warteschlange</th><th class="weg">Zuständig</th><th class="weg">Fällig</th></tr>
   {{range $d.Tickets}}
   <tr class="zeile">
-    <td class="muted">{{.ID}}</td>
-    <td><a href="/t/{{.ID}}"><strong>{{.Betreff}}</strong></a><div class="muted klein">{{if .MelderName}}{{.MelderName}}{{else}}{{.MelderEmail}}{{end}} · {{seit .Geaendert}}{{if .Beitraege}} · {{mehrzahl .Beitraege "Beitrag" "Beiträge"}}{{end}}</div></td>
+    <td class="muted zahl-spalte weg">{{.ID}}</td>
+    <td class="betreff"><a href="/t/{{.ID}}"><strong>{{.Betreff}}</strong></a><div class="muted klein"><span class="nur-telefon">#{{.ID}} · </span>{{if .MelderName}}{{.MelderName}}{{else}}{{.MelderEmail}}{{end}} · {{seit .Geaendert}}{{if .Beitraege}} · {{mehrzahl .Beitraege "Beitrag" "Beiträge"}}{{end}}</div></td>
     <td><span class="pille {{.StatusKlasse}}">{{.StatusName}}</span></td>
     <td><span class="pille {{.PrioKlasse}}">{{.PrioritaetName}}</span></td>
     <td class="weg">{{.Warteschlange}}</td>
     <td class="weg">{{if .Zustaendig}}{{.Zustaendig}}{{else}}<span class="muted">niemand</span>{{end}}</td>
-    <td class="weg">{{if .Faellig}}<span class="{{if .Ueberfaellig}}pille schlecht{{else}}muted{{end}}">{{datum .Faellig}}</span>{{end}}</td>
+    <td class="weg datum">{{if .Faellig}}<span class="pille{{if .Ueberfaellig}} schlecht{{end}}">{{datum .Faellig}}</span>{{end}}</td>
   </tr>
   {{end}}
 </table>
-{{else}}<div class="leer"><strong>Nichts zu tun</strong>Für diese Auswahl gibt es keine Tickets.<br><a class="knopf" href="/neu">Ticket anlegen</a></div>{{end}}
+{{else}}<div class="leer"><strong>Keine Tickets</strong>Zu dieser Auswahl passt nichts.<br><a class="knopf" href="/neu">Ticket anlegen</a></div>{{end}}
 {{end}}

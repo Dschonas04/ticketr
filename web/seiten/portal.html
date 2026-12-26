@@ -1,16 +1,16 @@
 {{define "inhalt"}}
-<div class="schmal">
-<h1>Wie können wir helfen?</h1>
+<div class="formular">
+<div class="leiste"><h1>Wie können wir helfen?</h1></div>
 <p class="muted">Ein Konto braucht es nicht. Nach dem Absenden kommt ein persönlicher Link, dort steht der Stand.</p>
 <form method="post" action="/hilfe" class="karte">
   <input type="hidden" name="token" value="{{.Token}}">
   <div class="feld-reihe">
-    <label>Name <input type="text" name="name" maxlength="120" autocomplete="name" required></label>
-    <label>E-Mail (freiwillig) <input type="email" name="email" maxlength="254" autocomplete="email"></label>
+    <div><label for="name">Name</label><input type="text" id="name" name="name" maxlength="120" autocomplete="name" required></div>
+    <div><label for="email">E-Mail (freiwillig)</label><input type="email" id="email" name="email" maxlength="254" autocomplete="email"></div>
   </div>
-  <label>Betreff <input type="text" name="betreff" maxlength="200" required></label>
-  <label>Was ist los? <textarea name="text" rows="8" maxlength="20000" required></textarea></label>
-  <button class="primaer">Absenden</button>
+  <label for="betreff">Betreff</label><input type="text" id="betreff" name="betreff" maxlength="200" required>
+  <label for="text">Was ist los?</label><textarea id="text" name="text" rows="8" maxlength="20000" required></textarea>
+  <div class="fuss"><button class="primaer">Absenden</button></div>
 </form>
 </div>
 {{end}}

@@ -1,8 +1,9 @@
 {{define "inhalt"}}{{$d := .D}}
-<div class="leiste"><h1>Berichte</h1>
-{{range $d.Zeiten}}<a class="knopf klein{{if eq . $d.Tage}} primaer{{end}}" href="/berichte?tage={{.}}">{{.}} Tage</a>{{end}}
-</div>
-<div class="zahlen bericht">
+<div class="leiste"><h1>Berichte</h1></div>
+<nav class="reiter" aria-label="Zeitraum">
+{{range $d.Zeiten}}<a href="/berichte?tage={{.}}"{{if eq . $d.Tage}} class="aktiv" aria-current="page"{{end}}>{{.}} Tage</a>{{end}}
+</nav>
+<div class="zahlen">
   <div class="zahl"><strong>{{$d.Neu}}</strong><span>angelegt</span></div>
   <div class="zahl"><strong>{{$d.Fertig}}</strong><span>gelöst</span></div>
   <div class="zahl"><strong>{{$d.Antwort}}</strong><span>bis zur ersten Antwort</span></div>
@@ -11,10 +12,10 @@
 </div>
 {{range $d.Gruppen}}
 <h2>{{.Titel}}</h2>
-{{if .Zeilen}}<table>
-<tr><th>Name</th><th>Offen</th><th>Überfällig</th><th>Angelegt</th><th>Gelöst</th></tr>
-{{range .Zeilen}}<tr><td>{{.Name}}</td><td>{{.Offen}}</td><td>{{if .Ueber}}<span class="pille schlecht">{{.Ueber}}</span>{{else}}0{{end}}</td><td>{{.Neu}}</td><td>{{.Fertig}}</td></tr>{{end}}
-</table>{{else}}<div class="leer"><strong>Noch keine Tickets</strong></div>{{end}}
+{{if .Zeilen}}<table class="bericht-tabelle">
+<tr><th>Name</th><th class="zahl-spalte">Offen</th><th class="zahl-spalte">Überfällig</th><th class="zahl-spalte">Angelegt</th><th class="zahl-spalte">Gelöst</th></tr>
+{{range .Zeilen}}<tr class="zeile"><td>{{.Name}}</td><td class="zahl-spalte">{{.Offen}}</td><td class="zahl-spalte">{{if .Ueber}}<span class="pille schlecht">{{.Ueber}}</span>{{else}}0{{end}}</td><td class="zahl-spalte">{{.Neu}}</td><td class="zahl-spalte">{{.Fertig}}</td></tr>{{end}}
+</table>{{else}}<div class="leer"><strong>Noch keine Tickets</strong>Hier stehen Zahlen, sobald es Tickets gibt.</div>{{end}}
 {{end}}
-<p class="muted klein">Offen und überfällig gelten für jetzt, angelegt und gelöst für den gewählten Zeitraum.</p>
+<p class="feld-hilfe">Offen und überfällig gelten für jetzt, angelegt und gelöst für den gewählten Zeitraum.</p>
 {{end}}

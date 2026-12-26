@@ -84,7 +84,7 @@ func (t Ticket) StatusKlasse() string {
 	switch t.Status {
 	case "neu":
 		return "info"
-	case "offen":
+	case "wartet":
 		return "warn"
 	case "geloest", "geschlossen":
 		return "gut"

@@ -1,19 +1,68 @@
 /* Ticketr: nur was über das gemeinsame Aussehen (basis.css im Baukasten) hinausgeht. */
-.schmal { max-width: 760px; }
-.nebenbei { margin-top: 10px; }
-.dateiliste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.dateiliste a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.antwort-fuss { margin: 14px 0 0; }
-.antwort-fuss label { margin: 0; }
-.antwort-fuss select { width: auto; }
-.antwort-fuss .primaer { margin-left: auto; }
-.ereignis { padding-left: 14px; border-left: 2px solid var(--rand); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.bericht .zahl strong { font-size: 19px; }
-@media (min-width: 701px) { .filter input[type=search] { flex: 1; min-width: 230px; } }
-.portal-antwort { margin-top: 16px; }
-.ansichten { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.ansichten form { display: inline-flex; gap: 2px; }
-.ansichten .weg-knopf { min-height: 24px; padding: 0 5px; border: 0; background: none; color: var(--muted); }
-.ansichten .weg-knopf .symbol { width: 14px; height: 14px; }
-details.speichern { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
-details.speichern form { display: flex; gap: 8px; max-width: 420px; margin-top: 8px; }
+.formular { max-width: 560px; }
+.lesebreite { max-width: 760px; }
+/* Felder nebeneinander: der Abstand liegt an der Reihe, nicht an jeder Beschriftung. */
+.feld-reihe { margin-top: var(--a3); }
+.feld-reihe label, h2 + label, h2 + input[type=hidden] + label { margin-top: 0; }
+h2 + .feld-reihe, input[type=hidden] + .feld-reihe { margin-top: 0; }
+table + .feld-hilfe { margin-top: var(--a2); }
+.fuss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2); margin-top: var(--a4); }
+.fuss > .rechts { margin-left: auto; }
+.leiste h1 + .pille { margin-left: 0; }
+.leiste .pille + .pille { margin-left: var(--a1); }
+
+/* Liste */
+.ansichten { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a1) var(--a4); margin-bottom: var(--a3); font-size: var(--t-m); }
+.ansichten form { display: inline-flex; align-items: center; gap: 2px; }
+.ansichten .symbol { width: 14px; height: 14px; }
+.filter { margin-bottom: var(--a2); }
+@media (min-width: 701px) { .filter input[type=search] { flex: 1; min-width: 200px; } }
+.speichern { margin-bottom: var(--a4); font-size: var(--t-m); color: var(--muted); }
+.speichern summary { width: fit-content; cursor: pointer; }
+.speichern summary:hover { color: var(--text); }
+.speichern form { display: flex; gap: var(--a2); max-width: 420px; margin-top: var(--a2); }
+.betreff { min-width: 150px; }
+.nur-telefon { display: none; }
+.datum { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Ticket */
+.seitenspalte { display: grid; gap: var(--a4); align-content: start; }
+.beitrag.intern { background: var(--flaeche); border-left: 3px solid var(--warn); }
+.ereignis { padding-left: var(--a4); color: var(--muted); font-size: var(--t-s); overflow-wrap: anywhere; }
+.dateiliste { display: flex; flex-wrap: wrap; gap: var(--a1) var(--a4); margin-top: var(--a3); font-size: var(--t-m); }
+.dateiliste a { overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--rand2); }
+.verlauf + .karte { margin-top: var(--a4); }
+.eng { grid-template-columns: 1fr 1fr; }
+.wahlzeile { display: flex; flex-wrap: wrap; gap: var(--a1) var(--a4); }
+.wahlzeile label { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+
+/* Berichte: gleiche Spalten in beiden Tabellen */
+.bericht-tabelle { table-layout: fixed; }
+.bericht-tabelle th:first-child { width: 36%; }
+
+/* Verwaltung */
+.verwaltung { max-width: 960px; }
+.spalte-reihe { width: 100px; }
+.spalte-tasten { text-align: right; white-space: nowrap; }
+.rolle { display: flex; gap: var(--a2); }
+.rolle select { width: auto; }
+.neu-zeile { display: flex; gap: var(--a2); max-width: 420px; margin: var(--a3) 0 0; }
+details.karte { padding: 0; }
+details.karte > summary { padding: var(--a3) var(--a4); cursor: pointer; font-weight: 500; }
+details.karte > summary:hover { background: var(--hover); }
+details.karte > .koerper { padding: var(--a4); border-top: 1px solid var(--rand); }
+.koerper label:first-of-type { margin-top: 0; }
+
+@media (max-width: 700px) {
+  .nur-telefon { display: inline; }
+  .bericht-tabelle { table-layout: auto; }
+  /* Tabelle mit Feldern: jede Zeile wird ein Block, jedes Feld trägt seine Beschriftung. */
+  main table.felder { display: block; }
+  .felder tbody { display: block; }
+  .felder tr { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: var(--a2); padding: var(--a3); border-bottom: 1px solid var(--rand); }
+  .felder tr:last-child { border-bottom: none; }
+  .felder tr:first-child:has(th) { display: none; }
+  .felder td { padding: 0; border: none; text-align: left; align-self: end; }
+  .felder td[data-name]::before { content: attr(data-name); display: block; font-size: var(--t-s); color: var(--muted); }
+  .felder td.ganz { grid-column: 1 / -1; }
+}
