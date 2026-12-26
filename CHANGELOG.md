@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- Oberfläche neu geordnet nach dem Designsystem im Baukasten 0.14.0, hell, dunkel und am Telefon.
+- Oberfläche neu geordnet nach dem Designsystem im Baukasten 0.14.1, hell, dunkel und am Telefon.
 - Status, Priorität und Frist sind normaler Text, ein kleines Quadrat davor zeigt den Zustand. „Offen“ trägt kein Zeichen mehr, „Wartet“ ein gelbes.
 - Ticket: Antwort, Eigenschaften und Angaben stehen in eigenen Karten.
 - Verwaltung mit Reitern, Warteschlangen mit einer Spalte je Feld, Antwortvorlagen zum Aufklappen.
