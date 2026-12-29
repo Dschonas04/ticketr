@@ -6,7 +6,7 @@ COPY . .
 ARG VERSION=entwicklung
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o /ticketr .
 
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 ticketr \
  && mkdir /einstellungen && chown ticketr /einstellungen
 ENV TZ=Europe/Berlin TICKETR_SSO_DATEI=/einstellungen/sso.json
